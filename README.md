@@ -63,24 +63,49 @@ Kernels (private, Tesla T4) — one per stage, so a push never cancels a run:
 | `ablation_smart` | `dark240706/oral-cancer-ablation-smart` | 7-row ladder, seed 3 |
 | `ablation_histo` | `dark240706/oral-cancer-ablation-histo` | 7-row ladder, seed 3 |
 | `dedup` | `dark240706/oral-cancer-dedup-histo` | histopathology on the leakage-free split (3 seeds) |
+| `main_convnext` / `main_effnetv2` / `main_swin` | `dark240706/oral-cancer-*` | diverse-backbone comparison, SMART-OM |
 
 **Headline result of the re-run:** SMART-OM survives the subject-grouped split
-unchanged (89.08 ± 2.67 vs the published 89.07); histopathology does not
+unchanged (89.25 ± 2.69 vs the published 89.07); histopathology does not
 (87.83 ± 3.21 vs the published 92.06, a single-seed file-level number). See
-`REVISION.md` for the full table, bootstrap CIs and response-letter wording.
+`REVISION.md` for the full table, bootstrap CIs and response-letter wording,
+and `results/audit_fixes.md` for the Phase-1 corrections.
 
 **Leakage audit (verified twice):** SMART-OM has zero subject overlap across
 splits. Histopathology's official mirror contained 7 duplicate groups spanning
 more than one split (4 with conflicting labels) — fixed by `dedup_histo()`;
 the leakage-free re-run is stage `dedup`, queued behind the ablations.
 
-**Ensemble of the 3 seeds (no retraining) already lifts accuracy:**
-SMART-OM 89.08 → 92.72 (tuned thr 0.62); Histopathology 87.83 → 90.48
-(tuned thr 0.56). See `results/ensemble_metrics.json`.
+**Ensemble of the 3 seeds, threshold frozen on validation (no retraining):**
+SMART-OM 89.25 → 91.83 (thr 0.56); Histopathology 87.83 → 90.48 (thr 0.60).
+See `results/mega_ensemble.json`.
 
-**In flight for more accuracy (queued, ~1 day):** 4-view TTA + backbone
-comparison (ConvNeXt-Tiny, EfficientNetV2-S) on the clean split.
-Overall single-seed mean = (89.08 + 87.83) / 2 = 88.46.
+> An earlier revision of this file quoted SMART-OM 92.72 at thr 0.62. That
+> threshold was chosen on the *test* labels by `mega_ensemble.py` and is **not
+> a valid result**; the script has been rewritten to use validation only. The
+> corrected figure is 91.83 with the threshold frozen at the mean of the
+> per-seed validation thresholds.
+
+**In flight for more accuracy (queued, ~1 day):** 8-view TTA + backbone
+comparison (ConvNeXt-Tiny, EfficientNetV2-S, Swin-Tiny) on the clean split.
+Overall single-seed mean = (89.25 + 87.83) / 2 = 88.54.
+
+## Phase-1 scientific-correctness fixes (4 Dec 2026)
+
+The audit findings were verified in code and fixed; details and before/after
+numbers are in `results/audit_fixes.md`.
+
+| # | Finding | Status |
+|---|---|---|
+| 1 | `mega_ensemble.py` tuned its threshold on test labels | **Fixed** — threshold now comes from validation only (`val_seeded` fallback when old runs saved no validation predictions) |
+| 2 | 8 SMART-OM images had unparseable subject IDs (`UNK*`) and landed in val/test | **Fixed** — forced to train-only; val 480→478, test 467→465, 0 subject overlap |
+| 3 | Bootstrap CIs resampled images, not subjects | **Fixed** — SMART-OM now uses a subject-level cluster bootstrap (64 test subjects) |
+| 4 | Histopathology has no patient/slide ID in the mirror | **Open** — reported as a limitation; byte-identical dedup is the strongest available check |
+| 5 | Per-seed numbers included the 2 UNK test images | **Fixed** — `rebuild_metrics.py` excludes them; tables regenerated (62 columns, adds `n_dropped_unk_test`) |
+
+New runs save validation predictions (`yv`, `pv`, `val_paths`) and the test/val
+subject ids inside `preds_*.npz`, so the next ensemble can tune on the actual
+validation ensemble instead of averaging per-seed thresholds.
 
 ```bash
 py -3 kaggle_run/status.py            # where is the main run?

@@ -63,10 +63,21 @@ def parse_raw():
     return out
 
 
+def unk_subject_paths():
+    """SMART-OM test images whose subject could not be parsed (train-only policy)."""
+    f = ROOT / "smartom_grouped_split.csv"
+    if not f.exists():
+        return set()
+    sdf = pd.read_csv(f)
+    unk = sdf["subject"].astype(str).str.upper().str.startswith("UNK")
+    return set(sdf.loc[unk, "image_path"].astype(str))
+
+
 def main():
     if not BACKUP.exists():
         RAW.rename(BACKUP)
     meta = parse_raw()
+    unk_paths = unk_subject_paths()
 
     rows = []
     for (tag, seed), m in meta.items():
@@ -74,6 +85,12 @@ def main():
         y, p = d["y"].astype(int), d["p"].astype(float)
         smart = "smart" in tag
         dataset = "SMART-OM" if smart else "Histopathology"
+
+        n_dropped = 0
+        if smart and unk_paths and "paths" in d.files:
+            keep = np.array([str(x) not in unk_paths for x in d["paths"].astype(str)])
+            n_dropped = int((~keep).sum())
+            y, p = y[keep], p[keep]
 
         thr = m["threshold_tuned"]
         m05 = metrics_at(y, p, 0.5)
@@ -88,12 +105,13 @@ def main():
 
         row = {"tag": tag, "seed": seed, "dataset": dataset,
                "best_epoch": m["best_epoch"], "epochs_ran": m["epochs_ran"],
-               "n_train": m["n_train"], "n_val": m["n_val"], "n_test": m["n_test"],
+               "n_train": m["n_train"], "n_val": m["n_val"], "n_test": int(len(y)),
                "n_train_pos": m["n_train_pos"], "n_val_pos": m["n_val_pos"],
-               "n_test_pos": m["n_test_pos"],
+               "n_test_pos": int(y.sum()),
                "n_subjects_train": m["n_subjects_train"],
                "n_subjects_val": m["n_subjects_val"],
                "n_subjects_test": m["n_subjects_test"],
+               "n_dropped_unk_test": n_dropped,
                "threshold_tuned": thr, "auc": auc}
         for key, md in (("at_0.5", m05), ("at_tuned", mtu), ("at_90sens", m90)):
             if isinstance(md, dict):
@@ -113,7 +131,7 @@ def main():
     base = ["tag", "seed", "dataset", "best_epoch", "epochs_ran", "n_train",
             "n_val", "n_test", "n_train_pos", "n_val_pos", "n_test_pos",
             "n_subjects_train", "n_subjects_val", "n_subjects_test",
-            "threshold_tuned", "auc"]
+            "n_dropped_unk_test", "threshold_tuned", "auc"]
     sub = ["threshold", "accuracy", "sensitivity", "specificity", "precision",
            "f1", "balanced_accuracy", "tn", "fp", "fn", "tp", "n", "n_pos",
            "target_sensitivity", "val_specificity"]

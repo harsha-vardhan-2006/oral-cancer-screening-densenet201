@@ -61,10 +61,13 @@ The account allows **2 concurrent GPU sessions**; a third push is rejected with
 ## 5. Reproducing the headline numbers
 
 - SMART-OM grouped split: 329 subjects, zero overlap, 13.1% positives per split.
+  8 images with unparseable subject ids (`UNK*`) are train-only and never
+  evaluated, so an unresolved grouping cannot leak.
 - Histopathology: official mirror split, then `dedup_histo()` removes cross-split
-  leakage and conflicting-label noise.
+  leakage and conflicting-label noise (dedup stage queued).
 - 3 seeds (3, 5, 11); tuned threshold on validation; 8-view TTA at test time.
-- Ensemble (probability averaging) of the 3 seeds: SMART-OM 92.72, Histopathology 90.48.
+- Ensemble (probability averaging) of the 3 seeds with the threshold frozen on
+  validation only: SMART-OM 91.83, Histopathology 90.48.
 
 ```bash
 python kaggle_run/mega_ensemble.py   # no GPU; uses results/preds_*.npz
@@ -74,8 +77,10 @@ python kaggle_run/mega_ensemble.py   # no GPU; uses results/preds_*.npz
 
 | Method | SMART-OM | Histopathology |
 |---|---|---|
-| Single-seed mean | 89.08 ± 2.67 | 87.83 ± 3.21 |
-| 3-seed ensemble (tuned) | 92.72 | 90.48 |
+| Single-seed mean | 89.25 ± 2.69 | 87.83 ± 3.21 |
+| 3-seed ensemble (val-frozen threshold) | 91.83 | 90.48 |
 | + diverse backbones + 8-view TTA | pending (queued) | pending (queued) |
 
-See `REVISION.md` for the full table, bootstrap CIs and response-letter wording.
+SMART-OM test counts are 465 after the unresolved-subject policy. See
+`REVISION.md` for the full table, bootstrap CIs and response-letter wording, and
+`results/audit_fixes.md` for the Phase-1 corrections.

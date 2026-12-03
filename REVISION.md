@@ -83,28 +83,32 @@ sampler ON for histopathology and OFF for SMART-OM — i.e. exactly what the `a7
 notebook actually ran. Threshold tuned on validation only. Full tables in
 `results/tables.md`; per-run CIs in `results/bootstrap_ci.csv`.
 
-| | SMART-OM (grouped, n=467, 54 pos) | Histopathology (file-level, n=126, 95 pos) |
+| | SMART-OM (grouped, n=465, 52 pos) | Histopathology (file-level, n=126, 95 pos) |
 |---|---|---|
 | **Published (leaked split, 1 seed)** | 89.07 | 92.06 |
-| **Grouped, 3-seed mean ± std** | **89.08 ± 2.67** | **87.83 ± 3.21** |
-| sensitivity | 67.90 ± 7.71 (pub 65.62) | 89.47 ± 5.57 (pub 94.74) |
+| **Grouped, 3-seed mean ± std** | **89.25 ± 2.69** | **87.83 ± 3.21** |
+| sensitivity | 68.59 ± 8.01 (pub 65.62) | 89.47 ± 5.57 (pub 94.74) |
 | specificity | 91.85 ± 3.63 (pub 92.56) | 82.80 ± 4.93 (pub 83.87) |
-| macro F1 | 79.87 ± 2.91 | 86.13 ± 1.39 |
-| positive-class F1 | 59.28 ± 4.77 (pub 60.87) | 91.67 ± 2.52 (pub 94.74) |
-| AUC | 0.8931 ± 0.0104 | 0.9383 ± 0.0159 |
-| balanced accuracy | 79.87 ± 2.91 | 86.13 ± 1.39 |
-| at threshold 0.5 | acc 88.01, sens 72.84, spec 89.99 | acc 89.68, sens 93.33, spec 78.49 |
-| tuned threshold (val) | 0.56 ± 0.09 | 0.60 ± 0.19 |
+| macro F1 | 80.22 ± 3.04 | 86.13 ± 1.39 |
+| positive-class F1 | 59.10 ± 4.86 (pub 60.87) | 91.67 ± 2.52 (pub 94.74) |
+| AUC | 0.8983 ± 0.0143 | 0.9383 ± 0.0159 |
+| balanced accuracy | 80.22 ± 3.04 | 86.13 ± 1.39 |
+| at threshold 0.5 | acc 88.17, sens 73.72, spec 89.99 | acc 89.68, sens 93.33, spec 78.49 |
+| tuned threshold (val) | 0.563 ± 0.09 | 0.603 ± 0.19 |
+
+SMART-OM test counts are after the unresolved-subject policy (8 `UNK*` images,
+2 of them in the old test split, are now train-only; `n_dropped_unk_test` in
+`metrics_runs.csv` records this per run).
 
 **The single most important finding for the response letter:**
 
-- SMART-OM survives the leakage fix almost unchanged (89.08 vs 89.07) **and** is
+- SMART-OM survives the leakage fix almost unchanged (89.25 vs 89.07) **and** is
   now on a subject-grouped split with zero subject overlap — the 89.07 claim can
   be defended, but only with the grouped protocol shown.
 - Histopathology does **not** survive it: 92.06 was a single-seed result on a
   file-level split; the three-seed mean is 87.83 ± 3.21. The paper must report
   87.8 (or, more honestly, "88 ± 3") and drop the 92.06 headline.
-- SMART-OM is only **+2.04 pp above the 87.04% majority baseline**, with
+- SMART-OM is only **+2.21 pp above the 87.04% majority baseline**, with
   sensitivity 67.9 (≈1 in 3 cancers missed) and macro F1 79.9. The reviewer who
   called the model "barely above majority" was right; this must be stated, not
   buried.
@@ -113,13 +117,16 @@ notebook actually ran. Threshold tuned on validation only. Full tables in
   histopathology** (val thr ≈0.70 → test sens 88.07 ± 3.22, spec 86.02 ± 4.93).
   This is the honest answer to "SMART-OM sensitivity".
 
-Bootstrap 95% CIs (stratified, 2,000 resamples, per seed):
+Bootstrap 95% CIs (2,000 resamples, per seed). SMART-OM resamples **subjects**
+with replacement (62 test clusters) — several images per subject would otherwise
+understate the uncertainty. Histopathology resamples images, because the mirror
+exposes no patient/slide identifier:
 
 | dataset | seed | acc [95% CI] | sens [95% CI] | spec [95% CI] | macro F1 [95% CI] |
 |---|---|---|---|---|---|
-| SMART-OM | 3 | 91.2 [88.9, 93.6] | 59.3 [46.3, 74.1] | 95.4 [93.2, 97.3] | 78.0 [72.2, 84.0] |
-| SMART-OM | 5 | 89.9 [87.2, 92.5] | 74.1 [62.9, 85.2] | 92.0 [89.3, 94.4] | 78.6 [73.5, 83.7] |
-| SMART-OM | 11 | 86.1 [83.1, 89.1] | 70.4 [57.4, 81.5] | 88.1 [85.0, 91.0] | 72.9 [67.8, 77.7] |
+| SMART-OM | 3 | 91.4 [89.0, 93.7] | 59.6 [47.5, 72.0] | 95.4 [93.2, 97.4] | 78.0 [72.7, 83.2] |
+| SMART-OM | 5 | 90.1 [87.2, 92.7] | 75.0 [63.3, 86.5] | 92.0 [88.9, 94.8] | 78.6 [73.4, 83.8] |
+| SMART-OM | 11 | 86.2 [82.7, 89.5] | 71.2 [60.0, 82.0] | 88.1 [84.2, 91.7] | 72.8 [67.8, 77.5] |
 | Histopathology | 3 | 89.7 [84.1, 94.4] | 93.7 [88.4, 97.9] | 77.4 [61.3, 90.3] | 85.9 [78.5, 92.4] |
 | Histopathology | 5 | 89.7 [84.1, 94.4] | 91.6 [85.3, 96.8] | 83.9 [71.0, 96.8] | 86.5 [79.1, 92.7] |
 | Histopathology | 11 | 84.1 [77.8, 90.5] | 83.2 [75.8, 90.5] | 87.1 [74.2, 96.8] | 80.9 [73.9, 87.9] |
@@ -139,19 +146,28 @@ Bootstrap 95% CIs (stratified, 2,000 resamples, per seed):
 
 ## Additional accuracy gains already in hand (no retraining)
 
-Ensemble of the 3 seeds (probability averaging, paths aligned) plus a
-validation-tuned threshold:
+Ensemble of the 3 seeds (probability averaging, paths aligned) with the
+operating threshold frozen on **validation only**:
 
-| | SMART-OM | Histopathology |
+| | SMART-OM (n=465) | Histopathology (n=126) |
 |---|---|---|
-| single-seed mean acc | 89.08 | 87.83 |
-| **ensemble @0.5** | 89.08 (sens 72.2, spec 91.3) | **90.48** (sens 93.7, spec 80.6) |
-| **ensemble tuned** | **92.72** (thr 0.62, sens 70.4, spec 95.6, F1 69.1) | **90.48** (thr 0.56, sens 92.6, spec 83.9, F1 93.6) |
-| ensemble AUC | 0.9047 | 0.9467 |
-| 90%-sens operating point | spec 74.3 @thr 0.25 | spec 83.9 @thr 0.56 |
+| single-seed mean acc | 89.25 | 87.83 |
+| **ensemble @0.5** | 89.25 (sens 73.1, spec 91.3) | 90.48 (sens 93.7, spec 80.6) |
+| **ensemble, val-frozen threshold** | **91.83** (thr 0.563, sens 71.2, spec 94.4, F1 66.1) | **90.48** (thr 0.603, sens 92.6, spec 83.9, F1 93.6) |
+| ensemble AUC | 0.8983 | 0.9467 |
 
-Saved as `results/ensemble_metrics.json`. The ensemble is the recommended
-reported number; single-seed results stay in the supplement for transparency.
+Saved as `results/mega_ensemble.json` (full provenance including
+`threshold_source`). The ensemble is the recommended reported number;
+single-seed results stay in the supplement for transparency.
+
+> **Correction (4 Dec 2026).** A previous version of this table quoted SMART-OM
+> **92.72** at threshold **0.62** with a 90%-sensitivity point at 0.25. Both
+> numbers were produced by sweeping the threshold over the *test labels* in
+> `mega_ensemble.py`, which is threshold leakage and cannot be reported. The
+> script now takes the threshold from validation only; the honest ensemble
+> figure is **91.83 at thr 0.563** (mean of the three per-seed validation
+> thresholds). The `op90` row is gone for SMART-OM because no validation
+> threshold reaches 90% sensitivity.
 
 ## Plan for "better accuracy" (after the ablation results land)
 
@@ -188,8 +204,8 @@ version).
 
 After all runs land, `mega_ensemble.py` averages every model sharing a test set
 (Diverse-backbone ensemble) — the single biggest expected accuracy gain, at no
-extra GPU cost. Current (DenseNet-only) mega-ensemble: SMART-OM 92.72,
-Histopathology 90.48 (tuned).
+extra GPU cost. Current (DenseNet-only) mega-ensemble: SMART-OM 91.83,
+Histopathology 90.48, thresholds frozen on validation.
 
 A v2 kernel (new id, so it never cancels a running kernel) is pushed only
 after A6's number is known, so the sampler decision is data-driven rather than

@@ -119,7 +119,13 @@ def build_smartom_df(smart_root):
 
 
 def grouped_split(df, seed=42):
-    """Stratified group split: matched class balance, disjoint subjects."""
+    """Stratified group split: matched class balance, disjoint subjects.
+
+    Images whose subject identifier could not be parsed (UNK*) are forced into
+    the training split. They are never evaluated, so an unresolved patient
+    grouping cannot leak across splits. The verified-split head count is
+    therefore train+n_unk, and val/test contain only parsed subjects.
+    """
     y, g = df["label"].values, df["subject"].values
     X = np.arange(len(df))
     tr, te = list(StratifiedGroupKFold(n_splits=5, shuffle=True,
@@ -130,6 +136,15 @@ def grouped_split(df, seed=42):
     out["split"] = "train"
     out.loc[tr[i_va], "split"] = "val"
     out.loc[te, "split"] = "test"
+
+    unk = out["subject"].astype(str).str.upper().str.startswith("UNK")
+    out.loc[unk, "split"] = "train"
+    out["unresolved_subject"] = unk.values
+
+    sets = {s: set(out.loc[out.split == s, "subject"]) for s in ("train", "val", "test")}
+    assert not (sets["train"] & sets["test"]), "train/test subject overlap"
+    assert not (sets["train"] & sets["val"]), "train/val subject overlap"
+    assert not (sets["val"] & sets["test"]), "val/test subject overlap"
     return out
 
 
@@ -500,7 +515,9 @@ def train_run(tag, df, epochs, seed, smart, use_gem=True, use_adapter=True,
            "n_subjects_train": int(tr.subject.nunique()),
            "n_subjects_val": int(va.subject.nunique()),
            "n_subjects_test": int(te.subject.nunique()),
+           "n_unresolved_subject_train": int(tr.get("unresolved_subject", pd.Series(dtype=bool)).sum()),
            "threshold_tuned": thr,
+           "threshold_source": "validation",
            "at_0.5": metrics_at(yt, pt, 0.5),
            "at_tuned": metrics_at(yt, pt, thr),
            "at_90sens": (dict(metrics_at(yt, pt, op["threshold"]), **op)) if op else {k: None for k in _90SENS_KEYS},
@@ -508,7 +525,11 @@ def train_run(tag, df, epochs, seed, smart, use_gem=True, use_adapter=True,
 
     pd.DataFrame(hist).to_csv(OUT / f"history_{tag}_s{seed}.csv", index=False)
     np.savez(OUT / f"preds_{tag}_s{seed}.npz", y=yt, p=pt,
-             paths=te.image_path.values.astype(str))
+             paths=te.image_path.values.astype(str),
+             yv=yv, pv=pv,
+             val_paths=va.image_path.values.astype(str),
+             test_subjects=te.subject.values.astype(str),
+             val_subjects=va.subject.values.astype(str))
     return res
 
 
@@ -537,7 +558,8 @@ def main():
         assert smart_root, "SMART-OM dataset not mounted"
         sdf, n_unk = build_smartom_df(smart_root)
         sdf = grouped_split(sdf)
-        sdf[["image_path", "nature", "site", "label", "subject", "split"]].to_csv(
+        sdf[["image_path", "nature", "site", "label", "subject", "split",
+             "unresolved_subject"]].to_csv(
             OUT / "smartom_grouped_split.csv", index=False)
         print("SMART-OM:", len(sdf), "images |", sdf.subject.nunique(), "subject groups |",
               sdf.split.value_counts().to_dict(), "| unfiled subjects:", n_unk, flush=True)
