@@ -1,5 +1,7 @@
 # Oral Cancer Screening — DenseNet201 / SMART-OM (CVIP2026 Phase-II)
 
+Repository: https://github.com/harsha-vardhan-2006/oral-cancer-screening-densenet201 (private)
+
 Working folder for the manuscript *Computer-Aided Oral Cancer Screening with
 DenseNet201 on Histopathological and SMART-OM Images* (paper ID 999).
 Submission status: **3 Reject, 2 Weak accept (borderline)** — see `review.pdf`.
