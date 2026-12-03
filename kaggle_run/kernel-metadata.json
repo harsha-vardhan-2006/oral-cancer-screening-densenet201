@@ -1,0 +1,17 @@
+{
+  "id": "dark240706/oral-cancer-grouped-main",
+  "title": "oral-cancer-grouped-main",
+  "code_file": "train_production.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "dark240706/smarttom",
+    "ashenafifasilkebede/dataset"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "docker_image": "gcr.io/kaggle-gpu-images/python:latest"
+}

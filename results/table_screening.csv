@@ -1,0 +1,2 @@
+dataset,val_thr_for_90sens,test_sens,test_spec,test_f1
+Histopathology,0.697,88.07 ± 3.22,86.02 ± 4.93,91.42 ± 2.28

@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# Kaggle push temp
+kaggle_run/.push/
+
+# Logs / scratch
+*.log
+kaggle_run/fetch_ablations.out
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large binaries (keep code + docs + small results)
+*.zip
+*.tar.gz

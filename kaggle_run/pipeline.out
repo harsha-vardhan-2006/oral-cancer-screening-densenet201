@@ -1,0 +1,124 @@
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+2026-12-03 11:41:35  main: RUNNING
+2026-12-03 11:44:37  main: RUNNING
+2026-12-03 11:47:39  main: RUNNING
+2026-12-03 11:50:40  main: RUNNING
+2026-12-03 11:53:43  main: RUNNING
+2026-12-03 11:56:44  main: RUNNING
+2026-12-03 11:59:47  main: RUNNING
+2026-12-03 12:02:48  main: RUNNING
+2026-12-03 12:05:50  main: RUNNING
+2026-12-03 12:08:52  main: RUNNING
+2026-12-03 12:11:52  main: RUNNING
+2026-12-03 12:14:53  main: RUNNING
+2026-12-03 12:17:54  main: RUNNING
+2026-12-03 12:20:56  main: RUNNING
+2026-12-03 12:23:58  main: RUNNING
+2026-12-03 12:26:59  main: RUNNING
+2026-12-03 12:30:00  main: RUNNING
+2026-12-03 12:33:01  main: RUNNING
+2026-12-03 12:36:02  main: RUNNING
+2026-12-03 12:39:04  main: RUNNING
+2026-12-03 12:42:06  main: RUNNING
+2026-12-03 12:45:08  main: RUNNING
+2026-12-03 12:48:10  main: RUNNING
+2026-12-03 12:51:11  main: RUNNING
+2026-12-03 12:54:13  main: RUNNING
+2026-12-03 12:57:14  main: RUNNING
+2026-12-03 13:00:15  main: RUNNING
+2026-12-03 13:03:16  main: RUNNING
+2026-12-03 13:06:18  main: RUNNING
+2026-12-03 13:09:19  main: RUNNING
+2026-12-03 13:12:20  main: RUNNING
+2026-12-03 13:15:21  main: RUNNING
+2026-12-03 13:18:22  main: RUNNING
+2026-12-03 13:21:24  main: RUNNING
+2026-12-03 13:24:25  main: RUNNING
+2026-12-03 13:27:26  main: RUNNING
+2026-12-03 13:30:27  main: RUNNING
+2026-12-03 13:33:28  main: RUNNING
+2026-12-03 13:36:29  main: RUNNING
+2026-12-03 13:39:30  main: RUNNING
+2026-12-03 13:42:31  main: RUNNING
+2026-12-03 13:45:32  main: RUNNING
+2026-12-03 13:48:32  main: RUNNING
+2026-12-03 13:51:33  main: RUNNING
+2026-12-03 13:54:34  main: RUNNING
+2026-12-03 13:57:35  main: RUNNING
+2026-12-03 14:00:36  main: RUNNING
+2026-12-03 14:03:37  main: RUNNING
+2026-12-03 14:06:38  main: RUNNING
+2026-12-03 14:09:39  main: RUNNING
+2026-12-03 14:12:40  main: RUNNING
+2026-12-03 14:15:41  main: RUNNING
+2026-12-03 14:18:42  main: RUNNING
+2026-12-03 14:21:43  main: RUNNING
+2026-12-03 14:24:44  main: RUNNING
+2026-12-03 14:27:44  main: RUNNING
+2026-12-03 14:38:08  main: PENDING
+2026-12-03 14:57:55  main: RUNNING
+2026-12-03 15:00:57  main: RUNNING
+2026-12-03 15:03:58  main: RUNNING
+2026-12-03 15:06:59  main: RUNNING
+2026-12-03 15:10:01  main: RUNNING
+2026-12-03 15:13:03  main: RUNNING
+2026-12-03 15:16:05  main: RUNNING
+2026-12-03 15:19:07  main: RUNNING
+2026-12-03 15:22:08  main: RUNNING
+2026-12-03 15:25:10  main: RUNNING
+2026-12-03 15:28:12  main: RUNNING
+2026-12-03 15:31:14  main: RUNNING
+2026-12-03 15:34:15  main: RUNNING
+2026-12-03 15:37:17  main: RUNNING
+2026-12-03 15:40:19  main: RUNNING
+2026-12-03 15:43:20  main: RUNNING
+2026-12-03 15:46:22  main: RUNNING
+2026-12-03 15:49:23  main: RUNNING
+2026-12-03 15:52:25  main: RUNNING
+2026-12-03 15:55:27  main: RUNNING
+2026-12-03 15:58:29  main: RUNNING
+2026-12-03 16:01:30  main: RUNNING
+2026-12-03 16:04:33  main: RUNNING
+2026-12-03 16:07:35  main: RUNNING
+2026-12-03 16:10:37  main: RUNNING
+2026-12-03 16:13:38  main: RUNNING
+2026-12-03 16:16:40  main: RUNNING
+2026-12-03 16:19:42  main: RUNNING
+2026-12-03 16:22:44  main: RUNNING
+2026-12-03 16:25:46  main: RUNNING
+2026-12-03 16:28:47  main: RUNNING
+2026-12-03 16:31:49  main: RUNNING
+2026-12-03 16:34:51  main: RUNNING
+2026-12-03 16:37:52  main: RUNNING
+2026-12-03 16:40:54  main: RUNNING
+2026-12-03 16:43:55  main: RUNNING
+2026-12-03 16:46:57  main: RUNNING
+2026-12-03 16:49:58  main: RUNNING
+2026-12-03 16:53:00  main: RUNNING
+2026-12-03 16:56:03  main: RUNNING
+2026-12-03 16:59:05  main: RUNNING
+2026-12-03 17:02:06  main: RUNNING
+2026-12-03 17:05:08  main: RUNNING
+2026-12-03 17:08:10  main: RUNNING
+2026-12-03 17:11:12  main: RUNNING
+2026-12-03 17:14:14  main: RUNNING
+2026-12-03 17:17:16  main: RUNNING
+2026-12-03 17:20:18  main: RUNNING
+2026-12-03 17:23:20  main: RUNNING
+2026-12-03 17:26:22  main: COMPLETE
+Traceback (most recent call last):
+  File "E:\downloads\researchpaper\kaggle_run\revision_pipeline.py", line 162, in <module>
+  File "E:\downloads\researchpaper\kaggle_run\revision_pipeline.py", line 142, in main
+    stage, ref, dest = STAGES[0]
+            ^^^^^^^^^^^^^^^^^^^^
+  File "E:\downloads\researchpaper\kaggle_run\revision_pipeline.py", line 94, in fetch
+    api.kernels_output(ref, path=str(dest))
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\harsh\AppData\Local\Programs\Python\Python313\Lib\site-packages\kaggle\api\kaggle_api_extended.py", line 6739, in kernels_output
+    out.write(log)
+    ~~~~~~~~~^^^^^
+  File "C:\Users\harsh\AppData\Local\Programs\Python\Python313\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u258d' in position 1339: character maps to <undefined>
