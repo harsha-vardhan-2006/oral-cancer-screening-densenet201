@@ -1,0 +1,74 @@
+[
+  {
+    "tag": "proposed_smartom",
+    "seed": 3,
+    "n_test_recovered": 467,
+    "n_test_clean": 465,
+    "n_test_explained_by_unk_exclusion": 2,
+    "threshold_recovered": 0.6700000000000005,
+    "threshold_clean": 0.6700000000000005,
+    "threshold_match": true,
+    "auc_recovered": 0.8946731234866827,
+    "auc_clean": 0.9023561184578134
+  },
+  {
+    "tag": "proposed_smartom",
+    "seed": 5,
+    "n_test_recovered": 467,
+    "n_test_clean": 465,
+    "n_test_explained_by_unk_exclusion": 2,
+    "threshold_recovered": 0.5000000000000003,
+    "threshold_clean": 0.5000000000000003,
+    "threshold_match": true,
+    "auc_recovered": 0.9026993094789705,
+    "auc_clean": 0.910039113428944
+  },
+  {
+    "tag": "proposed_smartom",
+    "seed": 11,
+    "n_test_recovered": 467,
+    "n_test_clean": 465,
+    "n_test_explained_by_unk_exclusion": 2,
+    "threshold_recovered": 0.5200000000000004,
+    "threshold_clean": 0.5200000000000004,
+    "threshold_match": true,
+    "auc_recovered": 0.8820733566496279,
+    "auc_clean": 0.8824268951387595
+  },
+  {
+    "tag": "proposed_histo",
+    "seed": 3,
+    "n_test_recovered": 126,
+    "n_test_clean": 126,
+    "n_test_explained_by_unk_exclusion": 0,
+    "threshold_recovered": 0.43000000000000027,
+    "threshold_clean": 0.43000000000000027,
+    "threshold_match": true,
+    "auc_recovered": 0.9511035653650255,
+    "auc_clean": 0.9511035653650255
+  },
+  {
+    "tag": "proposed_histo",
+    "seed": 5,
+    "n_test_recovered": 126,
+    "n_test_clean": 126,
+    "n_test_explained_by_unk_exclusion": 0,
+    "threshold_recovered": 0.5700000000000004,
+    "threshold_clean": 0.5700000000000004,
+    "threshold_match": true,
+    "auc_recovered": 0.9432937181663837,
+    "auc_clean": 0.9432937181663837
+  },
+  {
+    "tag": "proposed_histo",
+    "seed": 11,
+    "n_test_recovered": 126,
+    "n_test_clean": 126,
+    "n_test_explained_by_unk_exclusion": 0,
+    "threshold_recovered": 0.8100000000000006,
+    "threshold_clean": 0.8100000000000006,
+    "threshold_match": true,
+    "auc_recovered": 0.9205432937181665,
+    "auc_clean": 0.9205432937181665
+  }
+]

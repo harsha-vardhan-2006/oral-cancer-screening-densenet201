@@ -47,7 +47,8 @@
       "fp": 5,
       "fn": 10,
       "tp": 85
-    }
+    },
+    "threshold_source_note": "val_seed (old runs without val predictions); will be val with corrected main experiment"
   },
   "SMART-OM": {
     "n_models": 3,
@@ -86,6 +87,7 @@
       "fn": 15,
       "tp": 37
     },
-    "op90": null
+    "op90": null,
+    "threshold_source_note": "val_seed (old runs without val predictions); will be val with corrected main experiment"
   }
 }

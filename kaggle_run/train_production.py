@@ -45,6 +45,7 @@ FOCAL_GAMMA = 1.1
 LABEL_SMOOTH = 0.01
 DROPOUT = 0.30
 FREEZE_EPOCHS = 3
+HISTO_EXCLUDE_AUG = True   # certified histopathology cohort: base images only
 THR_LO, THR_HI, THR_ST = 0.15, 0.85, 0.01
 _90SENS_KEYS = ["threshold", "accuracy", "sensitivity", "specificity", "precision",
                 "f1", "balanced_accuracy", "tn", "fp", "fn", "tp", "n", "n_pos",
@@ -52,6 +53,8 @@ _90SENS_KEYS = ["threshold", "accuracy", "sensitivity", "specificity", "precisio
 NUM_WORKERS = 4
 OUT = Path("/kaggle/working")
 OUT.mkdir(parents=True, exist_ok=True)
+# Directory that holds this script (push.py copies mega_ensemble.py beside it)
+ROOT = str(Path(__file__).resolve().parent) if "__file__" in globals() else str(OUT)
 # ---------------------------------------------------------------------------
 
 IMG_EXT = (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp")
@@ -165,14 +168,30 @@ def build_histo_df(histo_root):
                                  "label": 0 if cls.lower().startswith("normal") else 1})
     df = pd.DataFrame(rows)
 
-    def md5(p):
+    def file_hashes(p):
+        """Return (md5, sha256) from one read of the image bytes, or (None, None)."""
         try:
-            return hashlib.md5(open(p, "rb").read()).hexdigest()
+            h_md5 = hashlib.md5()
+            h_sha = hashlib.sha256()
+            with open(p, "rb") as f:
+                for chunk in iter(lambda: f.read(1 << 20), b""):
+                    h_md5.update(chunk)
+                    h_sha.update(chunk)
+            return h_md5.hexdigest(), h_sha.hexdigest()
         except Exception:
-            return "ERR"
+            return None, None
 
+    hashes = df["image_path"].map(file_hashes)
+    df["md5"] = [h[0] for h in hashes]
+    # content_hash is the byte-level SHA-256 used for deduplication
+    df["content_hash"] = [h[1] for h in hashes]
+    bad = df[df["content_hash"].isna()]
+    if len(bad):
+        raise RuntimeError(
+            "UNREADABLE IMAGES: %d file(s) could not be hashed; refusing to build "
+            "the histopathology cohort. First paths: %s"
+            % (len(bad), bad["image_path"].head(3).tolist()))
     df["subject"] = "NOSUBJ"       # mirror exposes no patient/slide id
-    df["content_hash"] = df["image_path"].map(md5)
     return df
 
 
@@ -198,6 +217,19 @@ def dedup_histo(hdf):
     df = df.sort_values("image_path").drop_duplicates("content_hash", keep="first")
     df = df.drop(columns=["_prio"])
     return df
+
+
+def certified_histo(hdf):
+    """Approved histopathology cohort: base images only, then deduplicated.
+
+    `aug_*` images carry no derivable source provenance, so they are excluded
+    from the certified experiment. Deduplication then removes conflicting-label
+    groups and cross-split byte-identical copies (test > val > train).
+    """
+    df = hdf
+    if HISTO_EXCLUDE_AUG:
+        df = df[~df.image_path.map(lambda p: os.path.basename(p).startswith("aug_"))].copy()
+    return dedup_histo(df)
 
 
 class Letterbox:
@@ -570,19 +602,27 @@ def main():
               flush=True)
     if STAGE in ("smoke", "main", "ablation_histo", "main_convnext", "main_effnetv2", "main_swin"):
         assert histo_root, "histopathology dataset not mounted"
-        hdf = build_histo_df(histo_root)
-        dup = hdf[hdf.content_hash.duplicated(keep=False)]
+        hdf_raw = build_histo_df(histo_root)
+        dup = hdf_raw[hdf_raw.content_hash.duplicated(keep=False)]
         crossing = dup.groupby("content_hash").split.nunique()
         n_cross = int((crossing > 1).sum())
-        print("Histo:", len(hdf), "images |", hdf.split.value_counts().to_dict(),
-              "| exact duplicate files:", int(hdf.content_hash.duplicated().sum()),
+        print("Histo raw:", len(hdf_raw), "images |", hdf_raw.split.value_counts().to_dict(),
+              "| hash=sha256 | exact duplicate files:",
+              int(hdf_raw.content_hash.duplicated().sum()),
               f"| duplicate groups spanning >1 split: {n_cross}", flush=True)
         if n_cross:
             bad = set(crossing[crossing > 1].index)
             dup[dup.content_hash.isin(bad)].sort_values("content_hash").to_csv(
                 OUT / "histo_cross_split_duplicates.csv", index=False)
-        hdf[["image_path", "split", "class_name", "label", "content_hash"]].to_csv(
-            OUT / "histo_split.csv", index=False)
+        hdf_raw[["image_path", "split", "class_name", "label", "content_hash",
+                 "md5"]].to_csv(OUT / "histo_split_raw.csv", index=False)
+        # Certified cohort: base images only, deduplicated. All histo stages below
+        # train/evaluate on this frame, and the ensemble reads histo_split.csv.
+        hdf = certified_histo(hdf_raw)
+        print("Histo certified (base-only, dedup):", len(hdf), "images |",
+              hdf.split.value_counts().to_dict(), flush=True)
+        hdf[["image_path", "split", "class_name", "label", "content_hash",
+             "md5"]].to_csv(OUT / "histo_split.csv", index=False)
 
     if STAGE == "smoke":
         log_result(train_run("smoke_smart", sdf, epochs=2, seed=3, smart=True))
@@ -634,11 +674,11 @@ def main():
         assert histo_root, "histopathology dataset not mounted"
         hdf = build_histo_df(histo_root)
         raw_n = len(hdf)
-        hdf = dedup_histo(hdf)
-        print("DEDUP: %d -> %d images | splits %s | cross-split hash overlap 0"
+        hdf = certified_histo(hdf)
+        print("DEDUP (certified, base-only): %d -> %d images | splits %s | cross-split hash overlap 0"
               % (raw_n, len(hdf), hdf.split.value_counts().to_dict()), flush=True)
-        hdf[["image_path", "split", "class_name", "label", "content_hash"]].to_csv(
-            OUT / "histo_dedup_split.csv", index=False)
+        hdf[["image_path", "split", "class_name", "label", "content_hash",
+             "md5"]].to_csv(OUT / "histo_dedup_split.csv", index=False)
         # paper configuration on the leakage-free split, 3 seeds
         for seed in SEEDS:
             log_result(train_run("proposed_histo_dedup", hdf, EPOCHS_HISTO, seed,
@@ -678,3 +718,30 @@ def main():
 
 if __name__ == "__main__":
     main()
+    # Run mega-ensemble evaluation after training completes
+    # This ensures validation integrity checks and threshold selection are applied
+    # to the fresh prediction NPZ files produced by the training run
+    import subprocess, sys
+    ensemble_path = os.path.join(ROOT, "mega_ensemble.py")
+    # NPZ/split CSVs are written to OUT directly (see train_run/np.savez)
+    pred_dir = str(OUT)
+    if os.path.exists(ensemble_path):
+        print("<<< Running mega-ensemble evaluation post-training...>>>", flush=True)
+        try:
+            result = subprocess.run(
+                [sys.executable, ensemble_path, pred_dir],
+                capture_output=True, text=True, cwd=ROOT
+            )
+            print(result.stdout, end="")
+            if result.stderr:
+                print("STDERR:", result.stderr, end="", flush=True)
+            if result.returncode != 0:
+                print(f"Ensemble exited with code {result.returncode}", flush=True)
+                # Propagate failure: halt the parent process
+                sys.exit(f"Ensemble validation failed (code {result.returncode}); test cohort integrity compromised")
+        except Exception as e:
+            print(f"Ensemble execution failed: {e}", flush=True)
+            # Propagate failure to parent process
+            sys.exit(f"Ensemble execution failed: {e}")
+    else:
+        print("\n>>> mega_ensemble.py not found; skipping post-training ensemble.", flush=True)

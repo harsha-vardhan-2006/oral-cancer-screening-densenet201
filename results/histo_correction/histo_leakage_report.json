@@ -1,0 +1,39 @@
+{
+  "policy": "base_images_only_v1",
+  "input_manifest": "kaggle_run/results/histo_split.csv",
+  "input_sha256": "20c0967ccfe68ce998410d590ed32a39934cf90c4cc4cebfdb2eeb7800243f4e",
+  "hash_source_counts": {
+    "manifest_md5": 5192
+  },
+  "input_rows": 5192,
+  "input_by_split": {
+    "train": 4946,
+    "test": 126,
+    "val": 120
+  },
+  "input_kind_counts": {
+    "aug": 3968,
+    "base": 1224
+  },
+  "augmented_rows_excluded": 3968,
+  "conflicting_label_hashes": 14,
+  "cross_split_hashes_before": 7,
+  "cross_split_hashes_after": 0,
+  "excluded_rows": 3998,
+  "exclusion_reasons": {
+    "untraceable_augmentation": 3968,
+    "conflicting_label_duplicate": 28,
+    "cross_split_duplicate_kept_in_higher_priority_split": 1,
+    "within_split_duplicate": 1
+  },
+  "final_rows": 1194,
+  "final_by_split": {
+    "train": 956,
+    "test": 122,
+    "val": 116
+  },
+  "byte_level_sha256_performed": false,
+  "hash_verification_limitation": "Byte-level SHA-256 verification was NOT performed: image files are unavailable in this environment, so deduplication used the MD5 recorded in the source manifest. Resolve by re-running with --root <dataset_root>; otherwise retain this as a stated limitation.",
+  "patient_identifiers_available": false,
+  "patient_level_limitation": "The histopathology manifest carries no patient or slide identifiers. Partitioning is image/content based only; patient-level independence is not established and must not be claimed."
+}

@@ -39,7 +39,8 @@
       "fp": 5,
       "fn": 10,
       "tp": 85
-    }
+    },
+    "threshold_source_note": "See mega_ensemble.json for detailed threshold methodology"
   },
   "smartom": {
     "n": 465,
@@ -70,6 +71,7 @@
       "tp": 37,
       "score": null
     },
-    "op90": null
+    "op90": null,
+    "threshold_source_note": "See mega_ensemble.json for detailed threshold methodology"
   }
 }

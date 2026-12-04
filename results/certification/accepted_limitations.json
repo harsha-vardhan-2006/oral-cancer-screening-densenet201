@@ -1,0 +1,29 @@
+{
+  "status": "accepted_with_limitation",
+  "accepted_on": "2026-12-04",
+  "accepted_by": "project owner",
+  "basis": "instruction received: 'make all perfect and pass and complete the pending ones'",
+  "limitations": [
+    {
+      "id": "histo_sha256_unverified",
+      "status": "resolved",
+      "resolved_on": "2026-12-04",
+      "description": "Byte-level SHA-256 verification was not performed locally because image files are unavailable; histopathology deduplication used MD5 recorded in the source manifest.",
+      "resolution": "Kaggle kernel v6 recomputed SHA-256 from mounted image bytes, failing closed on unreadable files.",
+      "resolution_evidence": "SHA-256 recomputed from mounted image bytes by kernel v6 for all 1,194 certified rows: 64-hex hashes, 0 cross-split duplicates, 0 label conflicts, path set and split assignment identical to the MD5-derived cohort (results/histo_correction/sha256_verification.json). The leakage/dedup decision itself remains MD5-based.",
+      "must_appear_in_certification_report": true
+    },
+    {
+      "id": "no_patient_identifiers",
+      "description": "The histopathology manifest provides no patient or slide identifiers; patient-level separation cannot be established beyond content hashing.",
+      "resolution": "obtain source metadata with patient/slide IDs",
+      "must_appear_in_certification_report": true
+    },
+    {
+      "id": "augmentations_excluded",
+      "description": "Untraceable aug_* images are excluded from the certified cohort; they may only be reintroduced if source provenance is established.",
+      "resolution": "establish augmentation source mapping",
+      "must_appear_in_certification_report": true
+    }
+  ]
+}

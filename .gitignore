@@ -18,3 +18,4 @@ Thumbs.db
 # Large binaries (keep code + docs + small results)
 *.zip
 *.tar.gz
+*.pt

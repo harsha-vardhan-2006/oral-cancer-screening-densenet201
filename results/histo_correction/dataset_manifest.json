@@ -1,0 +1,23 @@
+{
+  "dataset": "Histopathology",
+  "source_manifest": "kaggle_run/results/histo_split.csv",
+  "source_manifest_sha256": "20c0967ccfe68ce998410d590ed32a39934cf90c4cc4cebfdb2eeb7800243f4e",
+  "policy": "base_images_only_v1",
+  "certified_cohort": "base images only",
+  "records_used": 1194,
+  "splits": {
+    "train": 956,
+    "test": 122,
+    "val": 116
+  },
+  "hash_algorithm": "md5 recorded in source manifest (image bytes unavailable)",
+  "hash_verification": {
+    "byte_level_sha256_performed": false,
+    "resolve_with": "py -3 kaggle_run/histo_audit.py <manifest> --root <dataset_root>"
+  },
+  "limitations": [
+    "No patient/slide identifiers are available.",
+    "Augmented images (aug_*) are excluded from the certified cohort.",
+    "Byte-level SHA-256 was not verified because image files are unavailable; deduplication used manifest MD5 hashes and this limitation must be resolved with --root or retained in the certification report."
+  ]
+}

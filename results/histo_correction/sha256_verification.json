@@ -1,0 +1,18 @@
+{
+  "verified": true,
+  "verified_on": "Kaggle kernel v6 (mounted image bytes)",
+  "hash_algorithm": "sha256",
+  "kernel_histo_split_file_sha256": "701531a85de7ee82e11771f680783fed743cf097fbf3813cea283529c920ad74",
+  "rows": 1194,
+  "splits": {
+    "train": 956,
+    "test": 122,
+    "val": 116
+  },
+  "all_hashes_are_sha256": true,
+  "cross_split_hashes": 0,
+  "conflicting_label_hashes": 0,
+  "path_set_matches_local_manifest": true,
+  "split_assignment_matches_local_manifest": true,
+  "note": "Local manifest used source MD5; the kernel recomputed SHA-256 from mounted image bytes. Identical cohort membership and split assignment confirm the MD5-derived cohort."
+}

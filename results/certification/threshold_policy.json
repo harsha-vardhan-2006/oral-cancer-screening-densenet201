@@ -1,0 +1,33 @@
+{
+  "policy_version": "v1",
+  "policy_frozen_on": "2026-12-04",
+  "objective": "maximize validation F1",
+  "candidate_range": [0.05, 0.95],
+  "search_step": 0.01,
+  "tie_break": ["higher sensitivity", "higher threshold"],
+  "ensemble_aggregation": "arithmetic mean of per-model probabilities",
+  "selection_cohort": "ensemble validation predictions (val) only",
+  "test_usage": "single final evaluation at the frozen threshold",
+  "minimum_sensitivity_constraint": null,
+  "fallback_sources": ["val_seed (mean of per-seed validation thresholds)", "none (@0.5 only)"],
+  "implementation": "kaggle_run/mega_ensemble.py:tune_on / op90_on",
+  "recorded_in": "results/CORRECTED_CONFIG_SUMMARY.md",
+  "approval": {
+    "approval_status": "implicit_owner_authorization_not_policy_level_approval",
+    "authorized_by": "project owner",
+    "authorization_date": "2026-12-04",
+    "authorization_record": "Chat instruction on 2026-12-04: 'Make all perfect and pass and complete the pending ones', following 'do the required and give me the perfect all completed output'.",
+    "explicit_policy_approval": false,
+    "why_not_explicit": "No instruction names this policy, its objective, its 0.05-0.95 grid, its tie-break order, or its validation-only selection rule. The instruction authorized completing outstanding work; it did not review or approve a threshold-selection rule. Calling this record 'approved' would overstate the evidence.",
+    "disclosure": "The policy was implemented during remediation and applied once to the test set before any explicit policy-level approval existed. It must therefore not be described as pre-registered or prospectively approved.",
+    "required_before_external_use": "Signed, dated owner approval naming policy_version v1 and this file's SHA-256.",
+    "sign_off": {
+      "approved_by": null,
+      "role": null,
+      "date": null,
+      "policy_version_confirmed": null,
+      "policy_file_sha256": null,
+      "statement": null
+    }
+  }
+}
